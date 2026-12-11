@@ -4,12 +4,15 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   lint:
-    uses: ./.github/workflows/lint.yaml
+    uses: $/.github/workflows/lint.yaml
   test:
     needs: [lint, validate]
-    uses: ./.github/workflows/test.yaml
+    uses: $/.github/workflows/test.yaml
   validate:
     needs: lint
-    uses: ./.github/workflows/validate.yaml
+    uses: $/.github/workflows/validate.yaml

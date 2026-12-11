@@ -10,6 +10,9 @@
         "homeassistant-manifest"
     ],
     "minimumReleaseAge": "3 days",
+    "github-actions": {
+        "pinDigests": true
+    },
     "osvVulnerabilityAlerts": true,
     "dependencyDashboardOSVVulnerabilitySummary": "all",
     "timezone": "Europe/Berlin",
