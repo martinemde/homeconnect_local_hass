@@ -2,6 +2,9 @@ name: Release
 on:
   release:
     types: [published]
+permissions:
+  contents: read
+
 jobs:
   release_zip_file:
     runs-on: ubuntu-latest
@@ -9,16 +12,22 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - shell: bash
-        run: |
-          version="${{ github.event.release.tag_name }}"
-          version="${version,,}"
-          yq e -P -o=json \
-            -i ".version = \"${version}\"" \
-            "${{ github.workspace }}/custom_components/homeconnect_ws/manifest.json"
-      - run: |
-          cd ${{ github.workspace }}/custom_components/homeconnect_ws
-          zip homeconnect_ws.zip -r ./
-      - uses: softprops/action-gh-release@v2.5.0
         with:
-          files: ${{ github.workspace }}/custom_components/homeconnect_ws/homeconnect_ws.zip
+          persist-credentials: false
+      - shell: bash
+        env:
+          RELEASE_VERSION: ${{ github.event.release.tag_name }}
+        run: |
+          export RELEASE_VERSION
+          RELEASE_VERSION=$(printf '%s' "$RELEASE_VERSION" | tr '[:upper:]' '[:lower:]')
+          yq e -P -o=json \
+            -i '.version = strenv(RELEASE_VERSION)' \
+            "$GITHUB_WORKSPACE/custom_components/homeconnect_ws/manifest.json"
+      - run: |
+          cd "$GITHUB_WORKSPACE/custom_components/homeconnect_ws"
+          zip homeconnect_ws.zip -r ./
+      - name: Upload release archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$RELEASE_TAG" "$GITHUB_WORKSPACE/custom_components/homeconnect_ws/homeconnect_ws.zip" --clobber
